@@ -1,0 +1,8 @@
+*.dll
+*.exe
+*.log
+*.csv
+*.zip
+build/
+obj/
+bin/
