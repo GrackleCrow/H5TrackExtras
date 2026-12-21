@@ -16,7 +16,8 @@ If the running track loader already has the AI settings, career slot or ambience
 
 ## Install
 
-You need NASCAR Heat 5 on PC and **H5 Core**, which starts the plugin. H5 Core is a separate mod and isn't included.
+You need NASCAR Heat 5 on PC and **H5 Core**, which starts the plugin. H5 Core is a separate mod and isn't included:
+get it from the [NASCAR Heat Modding Discord](https://discord.gg/nascar-heat-5-modding-1543811899009794070).
 
 1. Close the game.
 2. Download `H5TrackExtras-1.0.zip` from the [releases page](https://github.com/GrackleCrow/H5TrackExtras/releases) and put
