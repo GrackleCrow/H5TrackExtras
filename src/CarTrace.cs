@@ -1,6 +1,8 @@
 // For track makers, OFF unless <game>\H5TrackLoader\car_trace.txt exists. Its first line is "<track id> <x> <z> <radius>": while that
 // track runs, every car inside that circle is written 10 times a second to H5TrackLoader\car_trace.csv
 // (time, car, player 0/1, x, y, z, heading). Do not ship a track with the marker file.
+// 2026-12-22 (owner: "Log Watkins Glen"): a stock track too - "<track id> <x> <z> <radius> <scene>" (a fifth word, the track's scene name, as the
+// log line "car trace: track ... scene ..." shows it). Each scene load of a track that is not traced writes that line once, to find both names.
 using System;
 using System.Collections;
 using System.Globalization;
@@ -26,6 +28,8 @@ namespace H5TrackExtras
 			return Path.Combine(Path.GetDirectoryName(Entrypoint.LogPath()), "car_trace.txt");
 		}
 
+		private static string s_lastSeen;
+
 		private static bool Num(string s, out float v) { return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v); }
 
 		private static void OnLoaded(Scene sc, LoadSceneMode mode)
@@ -33,20 +37,32 @@ namespace H5TrackExtras
 			try
 			{
 				string[] rows = File.ReadAllLines(Marker());
-				string[] p = rows.Length == 0 ? new string[0] : rows[0].Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+				string[] p = rows.Length == 0 ? new string[0] : rows[0].Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
 				float x = 0, z = 0, r = 0;
 				if (p.Length < 4 || !Num(p[1], out x) || !Num(p[2], out z) || !Num(p[3], out r))
 				{
-					Entrypoint.Log("car trace: the first line of car_trace.txt must be <track id> <x> <z> <radius>");
+					Entrypoint.Log("car trace: the first line of car_trace.txt must be <track id> <x> <z> <radius> [scene, for a stock track]");
 					return;
 				}
 				MGIOptionsHub hub = MGIOptionsHub.GetGlobal();
 				IEventInfo ev = hub == null ? null : hub.GetEventInfo();             // none yet in the menus
-				if (ev == null || ev.track == null || ev.track.resourceId != p[0]) return;
+				if (ev == null || ev.track == null) return;
+				string id = ev.track.resourceId;
 				bool ours = false;
-				foreach (Tracks.Slot slot in Tracks.Slots())
-					if (slot.S("id") == p[0] && string.Equals(slot.S("scene"), sc.name, StringComparison.OrdinalIgnoreCase)) ours = true;
-				if (!ours) return;
+				if (string.Equals(id, p[0], StringComparison.OrdinalIgnoreCase))
+				{
+					foreach (Tracks.Slot slot in Tracks.Slots())
+						if (slot.S("id") == id && string.Equals(slot.S("scene"), sc.name, StringComparison.OrdinalIgnoreCase)) ours = true;
+					if (p.Length >= 5 && string.Equals(p[4], sc.name, StringComparison.OrdinalIgnoreCase)) ours = true;   // a stock track
+				}
+				if (!ours)
+				{
+					string seen = "car trace: track " + id + " scene " + sc.name + " - not traced";
+					if (seen != s_lastSeen) { s_lastSeen = seen; Entrypoint.Log(seen); }
+					return;
+				}
+				s_lastSeen = null;
+				Entrypoint.Log("car trace: tracing " + id + " (scene " + sc.name + ")");
 				GameObject go = new GameObject("H5TE_CarTrace");
 				SceneManager.MoveGameObjectToScene(go, sc);
 				CarTraceWriter w = go.AddComponent<CarTraceWriter>();

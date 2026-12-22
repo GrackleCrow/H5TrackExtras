@@ -3,6 +3,8 @@
 //   - career slot:    slot.txt career_replaces (an added track takes a stock track's race in the seasons / career) - CareerSwap.cs
 //   - field cap:      slot.txt max_cars (a track with fewer pit stalls than 40) - FieldCap.cs
 //   - AI settings:    slot.txt ai.<field> (where the AI drives on pit road, and more) - AiOverrides.cs
+//   - two levels:     slot.txt two_levels (a track that crosses over itself on a bridge) - TwoLevels.cs
+//   - top gear:       slot.txt top_gear (a longer top gear at a track with long straights) - TopGear.cs
 // A loader that has a feature built in runs it itself and the plugin leaves that one off.
 // Log: <game>\H5TrackLoader\track_extras.log (and loader.log).
 using System;
@@ -14,15 +16,15 @@ using HarmonyLib;
 [assembly: AssemblyProduct("H5 Track Extras")]
 // H5 Core keeps the copy with the highest file version. Early builds inside track packages were numbered up to 1.2.1, so the file version
 // goes on from there; the release number people see is AssemblyInformationalVersion / PluginInfo.Version.
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
-[assembly: AssemblyInformationalVersion("1.0")]
+[assembly: AssemblyVersion("1.7.1.0")]
+[assembly: AssemblyFileVersion("1.7.1.0")]
+[assembly: AssemblyInformationalVersion("1.1")]
 
 namespace H5TrackExtras
 {
 	internal static class PluginInfo
 	{
-		public const string Version = "1.0";
+		public const string Version = "1.1";
 		public const string LogName = "track_extras.log";
 		public const string Short = "Track Extras plugin";
 	}
@@ -64,6 +66,8 @@ namespace H5TrackExtras
 			if (s_ai) try { AiOverrides.Install(h); } catch (Exception ex) { Entrypoint.Log("ai settings not hooked: " + ex); }
 			try { CarTrace.Install(); } catch (Exception ex) { Entrypoint.Log("car trace not started: " + ex.Message); }
 			try { FieldCap.Install(h); } catch (Exception ex) { Entrypoint.Log("field cap not hooked: " + ex); }
+			try { TopGear.Install(h); } catch (Exception ex) { Entrypoint.Log("top gear not hooked: " + ex); }
+			try { TwoLevels.Install(h); } catch (Exception ex) { Entrypoint.Log("two levels not hooked: " + ex); }
 		}
 	}
 }
